@@ -7,18 +7,21 @@
  * Author URI: https://github.com/rocklobster-in/
  * License: GPL v2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
- * Version: 1.9.1
- * Requires at least: 6.6
- * Requires PHP: 7.4
+ * Version: 2.0.0
+ * Requires at least: 7.1
+ * Requires PHP: 8.3
  */
 
-define( 'LISTO_VERSION', '1.9.1' );
+if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
+
+define( 'LISTO_VERSION', '2.0.0' );
 define( 'LISTO_PLUGIN_DIR', __DIR__ );
 define( 'LISTO_MODULES_DIR', path_join( LISTO_PLUGIN_DIR, 'modules' ) );
 define( 'LISTO_LANGUAGES_DIR', path_join( LISTO_PLUGIN_DIR, 'languages' ) );
 
-require_once LISTO_PLUGIN_DIR . '/rest-api.php';
-require_once LISTO_PLUGIN_DIR . '/datalist.php';
+require_once LISTO_PLUGIN_DIR . '/includes/abilities.php';
+require_once LISTO_PLUGIN_DIR . '/includes/rest-api.php';
+require_once LISTO_PLUGIN_DIR . '/includes/datalist.php';
 
 interface Listo {
 	public static function items();
@@ -78,7 +81,7 @@ class Listo_Manager {
 	public static function get_list_items( $type, $options = '' ) {
 		$options = wp_parse_args( $options, array(
 			'group' => '',
-			'locale' => 'en_US',
+			'locale' => determine_locale(),
 			'orderby' => 'key',
 			'order' => 'ASC',
 		) );
@@ -109,7 +112,11 @@ class Listo_Manager {
 			return self::$lists[$cloak_ticket];
 		}
 
+		switch_to_locale( $locale );
+
 		$items = call_user_func( array( $class, 'items' ) );
+
+		restore_previous_locale();
 
 		if ( $group and is_callable( array( $class, 'groups' ) ) ) {
 			$groups = call_user_func( array( $class, 'groups' ) );
